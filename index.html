@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cypher Web — High-Performance Websites. Zero Management Stress.</title>
+<meta name="description" content="Sviluppo siti web premium con manutenzione continua. High-performance custom websites with 24/7 maintenance and security.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700;800&family=JetBrains+Mono:wght=400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060913;
+    --surface:#0b1120;
+    --surface-2:#10172a;
+    --border:rgba(255,255,255,0.06);
+    --text:#FFFFFF;
+    --muted:#94a3b8;
+    --cyan:#06B6D4;
+    --green:#22C55E;
+    --purple:#A855F7;
+    --blue:#3B82F6;
+    --gradient: linear-gradient(135deg, var(--cyan), var(--green));
+    --radius:16px;
+    --maxw:1180px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    position:relative;
+  }
+  ::selection{background:rgba(6,182,212,0.3);}
+
+  /* MULTILANGUAGE TOGGLE SYSTEM */
+  body.lang-en .lang-it { display: none !important; }
+  body.lang-it .lang-en { display: none !important; }
+  
+  .lang-switcher-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    padding: 3px;
+    border-radius: 8px;
+    margin-right: 8px;
+  }
+  .lang-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .lang-btn:hover { color: var(--text); }
+  body.lang-it .lang-btn.btn-it,
+  body.lang-en .lang-btn.btn-en {
+    background: rgba(255,255,255,0.08);
+    color: var(--cyan);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  /* Grain / Noise overlay */
+  .noise-overlay{
+    position:fixed;
+    inset:0;
+    z-index:2;
+    pointer-events:none;
+    opacity:0.04;
+    mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  img{max-width:100%;display:block;}
+
+  .container{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ULTRA PREMIUM 4-BLOB LIQUID AURORA BACKGROUND */
+  .bg-glow{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    overflow:hidden;
+    filter: blur(90px);
+    opacity: 0.75;
+  }
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    will-change:transform;
+  }
+  .blob-cyan{
+    top:-10%; left:-10%;
+    width:55vw; height:55vw;
+    background:radial-gradient(circle, rgba(6,182,212,0.15), transparent 70%);
+    animation:fluid-motion 24s infinite alternate ease-in-out;
+  }
+  .blob-green{
+    top:15%; right:-5%;
+    width:50vw; height:50vw;
+    background:radial-gradient(circle, rgba(34,197,94,0.12), transparent 70%);
+    animation:fluid-motion 28s infinite alternate-reverse ease-in-out;
+  }
+  .blob-purple{
+    bottom:-10%; left:10%;
+    width:48vw; height:48vw;
+    background:radial-gradient(circle, rgba(168,85,247,0.1), transparent 70%);
+    animation:fluid-motion 32s infinite ease-in-out;
+  }
+  .blob-blue{
+    top:35%; left:25%;
+    width:42vw; height:42vw;
+    background:radial-gradient(circle, rgba(59,130,246,0.12), transparent 70%);
+    animation:fluid-motion 36s infinite linear;
+  }
+  @keyframes fluid-motion {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    33% { transform: translate(6%, 10%) rotate(120deg) scale(1.1); }
+    66% { transform: translate(-8%, 5%) rotate(240deg) scale(0.95); }
+    100% { transform: translate(0, 0) rotate(360deg) scale(1); }
+  }
+
+  /* ============ NAVBAR ============ */
+  header{
+    position:fixed;
+    top:0;left:0;right:0;
+    z-index:100;
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    background:rgba(6,9,19,0.65);
+    border-bottom:1px solid var(--border);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 24px;
+    max-width:var(--maxw);
+    margin:0 auto;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:700;
+    font-size:18px;
+    letter-spacing:-0.02em;
+  }
+  .logo-mark{
+    width:30px;height:30px;
+    border-radius:9px;
+    background:var(--gradient);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:15px;
+    color:#06101a;
+    box-shadow: 0 4px 12px rgba(6,182,212,0.25);
+  }
+  .nav-links{
+    display:flex;
+    gap:32px;
+    align-items:center;
+  }
+  .nav-links a{
+    font-size:14.5px;
+    color:var(--muted);
+    transition:color .2s ease;
+  }
+  .nav-links a:hover{color:var(--text);}
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:11px 22px;
+    border-radius:10px;
+    font-size:14.5px;
+    font-weight:600;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:all .25s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space:nowrap;
+  }
+  .btn-primary{
+    background:var(--gradient);
+    color:#06101a;
+    box-shadow:0 4px 20px -4px rgba(6,182,212,0.4);
+  }
+  .btn-primary:hover{
+    transform:translateY(-2px) scale(1.02);
+    box-shadow:0 12px 30px -6px rgba(6,182,212,0.6);
+  }
+  .btn-ghost{
+    background:rgba(255,255,255,0.03);
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+  .btn-ghost:hover{
+    background:rgba(255,255,255,0.07);
+    border-color: rgba(255,255,255,0.15);
+    transform: translateY(-1px);
+  }
+
+  .nav-right-actions {
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-cta{display:none;}
+  @media(min-width:880px){ .nav-cta{display:inline-flex;} }
+
+  .burger{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    cursor:pointer;
+    z-index:120;
+    margin-left: 10px;
+  }
+  .burger span{width:22px;height:2px;background:var(--text);border-radius:2px;transition:.2s;}
+  @media(min-width:880px){ .burger{display:none;} }
+  .nav-links{display:none;}
+  @media(min-width:880px){ .nav-links{display:flex;} }
+
+  .mobile-menu{
+    position:fixed;
+    top:0;right:-100%;
+    width:78%;
+    max-width:320px;
+    height:100vh;
+    background:var(--surface);
+    border-left:1px solid var(--border);
+    z-index:110;
+    padding:90px 28px 28px;
+    transition:right .3s cubic-bezier(0.16, 1, 0.3, 1);
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
+  .mobile-menu.open{right:0;}
+  .mobile-menu a{font-size:17px;font-weight:500;color:var(--text);}
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index:105;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s ease;
+  }
+  .overlay.open{opacity:1;pointer-events:auto;}
+
+  /* ============ SECTION GENERIC ============ */
+  section{
+    position:relative;
+    z-index:1;
+    padding:140px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--cyan);
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    margin-bottom:20px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 12px var(--green);
+  }
+  h1,h2,h3{
+    letter-spacing:-0.03em;
+    font-weight:700;
+  }
+  .section-title{
+    font-size:clamp(30px, 4.5vw, 46px);
+    line-height:1.15;
+    max-width:680px;
+    margin-bottom:20px;
+  }
+  .section-sub{
+    color:var(--muted);
+    font-size:17px;
+    max-width:560px;
+  }
+  .section-head{margin-bottom:64px;}
+
+  /* ============ HERO ============ */
+  .hero{
+    padding:220px 0 160px;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+  }
+  .hero-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 18px;
+    border-radius:100px;
+    border:1px solid var(--border);
+    background:rgba(11, 17, 32, 0.6);
+    backdrop-filter: blur(10px);
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:36px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);}
+  
+  .hero h1{
+    font-size:clamp(38px, 6.5vw, 72px);
+    line-height:1.06;
+    max-width:960px;
+    margin:0 auto 28px;
+  }
+  /* TEXT GRADIENT SHIMMER ANIMATION */
+  .hero h1 .grad{
+    background: linear-gradient(135deg, var(--cyan), var(--green), var(--cyan));
+    background-size: 200% auto;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation: text-shimmer 5s linear infinite;
+  }
+  @keyframes text-shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .hero p{
+    color:var(--muted);
+    font-size:clamp(17px,2.2vw,20px);
+    max-width:600px;
+    margin:0 auto 20px;
+  }
+  .hero .closer{
+    color:var(--text);
+    font-weight:600;
+    margin-bottom:44px;
+  }
+  .hero-ctas{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:72px;
+  }
+  .btn-lg{padding:16px 36px;font-size:16px;border-radius:12px;}
+
+  .hero-mock{
+    max-width:940px;
+    margin:0 auto;
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    background:linear-gradient(180deg, rgba(16,23,42,0.8), rgba(11,17,32,0.9));
+    backdrop-filter: blur(20px);
+    padding:6px;
+    box-shadow:0 50px 100px -40px rgba(6,182,212,0.3), 0 0 0 1px rgba(255,255,255,0.02);
+  }
+  .hero-mock-inner{
+    border-radius:12px;
+    background:#080d1a;
+    overflow:hidden;
+  }
+  .mock-topbar{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    padding:14px 18px;
+    border-bottom:1px solid var(--border);
+  }
+  .mock-topbar span{width:10px;height:10px;border-radius:50%;background:#1e293b;}
+  .mock-topbar .url{
+    margin-left:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .mock-body{
+    padding:40px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    text-align:left;
+  }
+  @media(max-width:700px){ .mock-body{grid-template-columns:1fr;} }
+  .mock-card{
+    background:rgba(15, 23, 42, 0.5);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:22px;
+    transition: transform 0.3s;
+  }
+  .mock-card:hover { transform: translateY(-2px); }
+  .mock-card .label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:8px;}
+  .mock-card .value{font-size:26px;font-weight:700;margin-bottom:4px;}
+  .mock-card .delta{font-size:12px;color:var(--green);}
+  .mock-card .bar{margin-top:14px;height:6px;border-radius:4px;background:#131c2e;overflow:hidden;}
+  .mock-card .bar i{display:block;height:100%;background:var(--gradient);}
+
+  /* ============ PROBLEMA ============ */
+  .problem-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:48px;
+    align-items:start;
+  }
+  @media(max-width:860px){ .problem-grid{grid-template-columns:1fr;} }
+  .problem-list{display:flex;flex-direction:column;gap:14px;}
+  .problem-item{
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    padding:18px 20px;
+    border-radius:12px;
+    background:rgba(11,17,32,0.4);
+    backdrop-filter: blur(10px);
+    border:1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .problem-item:hover { border-color: rgba(239,68,68,0.2); }
+  .problem-item .icon{
+    flex-shrink:0;
+    width:32px;height:32px;
+    border-radius:8px;
+    background:rgba(239,68,68,0.1);
+    color:#f87171;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;
+  }
+  .problem-item p{color:var(--muted);font-size:15px;}
+
+  .compare{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .compare-card{
+    padding:26px;
+    border-radius:14px;
+    border:1px solid var(--border);
+  }
+  .compare-card.bad{background:rgba(239,68,68,0.03);}
+  .compare-card.good{
+    background:linear-gradient(135deg, rgba(6,182,212,0.06), rgba(34,197,94,0.04));
+    border:1px solid rgba(6,182,212,0.25);
+    box-shadow: 0 10px 30px -10px rgba(6,182,212,0.1);
+  }
+  .compare-card h4{font-size:16px;margin-bottom:8px;}
+  .compare-card.bad h4{color:#f87171;}
+  .compare-card.good h4{color:var(--green);}
+  .compare-card p{color:var(--muted);font-size:15px;}
+
+  /* ============ METODO ============ */
+  .method-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+  }
+  @media(max-width:860px){ .method-grid{grid-template-columns:1fr;} }
+  .method-card{
+    background:rgba(11,17,32,0.45);
+    backdrop-filter: blur(10px);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:36px 30px;
+    position:relative;
+    overflow:hidden;
+  }
+  .method-card::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;height:2px;
+    background:var(--gradient);
+    opacity:0;
+    transition:opacity .3s ease;
+  }
+  .method-card:hover::before{opacity:1;}
+  .method-num{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--cyan);
+    font-size:13px;
+    margin-bottom:20px;
+  }
+  .method-card h3{font-size:20px;margin-bottom:12px;}
+  .method-card p{color:var(--muted);font-size:15px;}
+  .method-quote{
+    margin-top:64px;
+    text-align:center;
+    font-size:clamp(19px,2.8vw,26px);
+    font-weight:600;
+    max-width:700px;
+    margin-left:auto;
+    margin-right:auto;
+    color:var(--text);
+  }
+  .method-quote span{color:var(--cyan);}
+
+  /* ============ SERVIZI ============ */
+  .service-card{
+    background:rgba(11,17,32,0.4);
+    backdrop-filter: blur(10px);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:32px;
+    transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .service-card:hover{
+    border-color:rgba(6,182,212,0.35);
+    transform:translateY(-5px);
+    box-shadow: 0 20px 40px -15px rgba(6,182,212,0.15);
+  }
+  .service-card .ico{
+    width:46px;height:46px;
+    border-radius:10px;
+    background:rgba(6,182,212,0.08);
+    color:var(--cyan);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:24px;
+    font-size:20px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+  .service-card h3{font-size:19px;margin-bottom:14px;}
+  .service-card ul{display:flex;flex-direction:column;gap:10px;}
+  .service-card li{color:var(--muted);font-size:14.5px;display:flex;gap:8px;}
+  .service-card li::before{content:'→';color:var(--green);flex-shrink:0;}
+
+  .care-plan{
+    margin-top:60px;
+    background:linear-gradient(135deg, rgba(16,23,42,0.6), rgba(11,17,32,0.7));
+    backdrop-filter: blur(20px);
+    border:1px solid rgba(6,182,212,0.2);
+    border-radius:20px;
+    padding:54px 48px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:40px;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .care-left{flex:1;min-width:260px;}
+  .care-left h3{font-size:26px;margin-bottom:10px;}
+  .care-left p{color:var(--muted);}
+  .care-price{
+    font-size:52px;
+    font-weight:800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(180deg, #fff 60%, #94a3b8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .care-price span{font-size:16px;color:var(--muted);font-weight:500;background:none;-webkit-background-clip:initial;color:var(--muted);}
+  .care-badge{
+    display:inline-block;
+    margin-top:10px;
+    padding:6px 14px;
+    border-radius:100px;
+    background:rgba(34,197,94,0.12);
+    color:var(--green);
+    font-size:12.5px;
+    font-weight:600;
+  }
+  .care-list{
+    flex:1;
+    min-width:260px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .care-list li{
+    color:var(--muted);
+    font-size:14.5px;
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+  }
+  .care-list li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;}
+
+  /* ============ PREZZI ============ */
+  .pricing-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:28px;
+    align-items:stretch;
+  }
+  @media(max-width:860px){ .pricing-grid{grid-template-columns:1fr;} }
+  .price-card{
+    background:rgba(11,17,32,0.4);
+    backdrop-filter: blur(10px);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:44px;
+    display:flex;
+    flex-direction:column;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s;
+  }
+  .price-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.4);
+  }
+
+  /* ADVANCED LASER BORDER BEAM FOR FEATURED CARD */
+  .price-card.featured{
+    position: relative;
+    border: 1px solid transparent;
+    background: rgba(11,17,32,0.65);
+    isolation: isolate;
+  }
+  .price-card.featured::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    padding: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--green), transparent);
+    background-size: 200% 100%;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: laser-beam 4s linear infinite;
+  }
+  @keyframes laser-beam {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+
+  .price-card h3{font-size:22px;margin-bottom:6px;}
+  .price-card .price {
+    font-size:46px;
+    font-weight:800;
+    margin:16px 0 4px;
+    letter-spacing: -0.02em;
+  }
+  .price-card .price span{font-size:15px;color:var(--muted);font-weight:500;}
+  .price-card .note{color:var(--muted);font-size:14.5px;margin-bottom:28px;}
+  .price-card ul{display:flex;flex-direction:column;gap:12px;margin-bottom:32px;}
+  .price-card li{display:flex;gap:10px;font-size:15px;color:var(--text);}
+  .price-card li::before{content:'✓';color:var(--green);font-weight:700;}
+  .price-card .btn{margin-top:auto;justify-content:center;}
+
+  .split-payment{
+    margin-top:20px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding-top:20px;
+    border-top:1px solid var(--border);
+  }
+  .split-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+    color:var(--muted);
+  }
+  .split-row b{color:var(--text);}
+
+  /* ============ POLICY ACCORDION ============ */
+  .policy-grid{
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+    background:var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+    border:1px solid var(--border);
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,0.3);
+  }
+  .policy-item{background:rgba(11,17,32,0.5); backdrop-filter: blur(10px);}
+  .policy-q{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    padding:24px 30px;
+    cursor:pointer;
+    font-weight:600;
+    font-size:16px;
+    transition: background 0.2s;
+  }
+  .policy-q:hover { background: rgba(255,255,255,0.02); }
+  .policy-q .plus{
+    font-size:20px;
+    color:var(--cyan);
+    transition:transform .25s ease;
+    flex-shrink:0;
+  }
+  .policy-item.open .plus{transform:rotate(45deg);}
+  .policy-a{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .3s cubic-bezier(0.16, 1, 0.3, 1);
+    padding:0 30px;
+  }
+  .policy-item.open .policy-a{max-height:240px;}
+  .policy-a p{color:var(--muted);font-size:15px;padding-bottom:24px;}
+
+  /* ============ PORTFOLIO ============ */
+  .portfolio-card{
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    overflow:hidden;
+    background:rgba(11,17,32,0.4);
+    backdrop-filter: blur(10px);
+    transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .portfolio-card:hover{
+    transform:translateY(-6px);
+    border-color:rgba(6,182,212,0.3);
+    box-shadow: 0 30px 60px -20px rgba(6,182,212,0.15);
+  }
+  .portfolio-thumb{
+    height:190px;
+    background:linear-gradient(135deg, #090e1a, #111827);
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-bottom:1px solid var(--border);
+  }
+  .portfolio-thumb::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(6,182,212,0.15), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(34,197,94,0.12), transparent 45%);
+  }
+  .portfolio-thumb .glyph{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:var(--muted);
+    z-index:1;
+    border:1px solid var(--border);
+    padding:6px 14px;
+    border-radius:8px;
+    background:rgba(6,9,19,0.7);
+    backdrop-filter: blur(5px);
+  }
+  .portfolio-info{padding:24px;}
+  .portfolio-info h4{font-size:18px;margin-bottom:6px;}
+  .portfolio-info p{color:var(--muted);font-size:14px;margin-bottom:16px;}
+  .stack-tags{display:flex;gap:8px;flex-wrap:wrap;}
+  .stack-tags span{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--cyan);
+    background:rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.15);
+    padding:4px 10px;
+    border-radius:6px;
+  }
+
+  /* ============ RECENSIONI ============ */
+  .reviews-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:24px;
+  }
+  @media(max-width:760px){ .reviews-grid{grid-template-columns:1fr;} }
+  .review-card{
+    background:rgba(11,17,32,0.4);
+    backdrop-filter: blur(10px);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:32px;
+  }
+  .stars{color:var(--green);margin-bottom:16px;font-size:15px;letter-spacing:2px;}
+  .review-card p{font-size:16px;margin-bottom:20px;color:rgba(255,255,255,0.95);}
+  .reviewer{display:flex;align-items:center;gap:12px;}
+  .reviewer .avatar{
+    width:40px;height:40px;border-radius:50%;
+    background:var(--gradient);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:14px;color:#06101a;
+    box-shadow: 0 4px 10px rgba(6,182,212,0.2);
+  }
+  .reviewer .name{font-weight:600;font-size:14.5px;}
+  .reviewer .role{color:var(--muted);font-size:13px;}
+
+  /* ============ FAQ ============ */
+  .faq-grid{max-width:760px;margin:0 auto;}
+
+  /* ============ CONTATTI ============ */
+  .contact-wrap{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+    align-items:start;
+  }
+  @media(max-width:860px){ .contact-wrap{grid-template-columns:1fr;} }
+  .contact-info .item{
+    display:flex;
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .contact-info .ico{
+    width:40px;height:40px;
+    border-radius:9px;
+    background:rgba(11,17,32,0.5);
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--cyan);
+    flex-shrink:0;
+  }
+  .contact-info .item h4{font-size:14px;color:var(--muted);margin-bottom:3px;}
+  .contact-info .item p, .contact-info .item a{font-size:16px;font-weight:500;}
+
+  .form-card{
+    background:rgba(11,17,32,0.45);
+    backdrop-filter: blur(10px);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:40px;
+  }
+  .field{margin-bottom:20px;}
+  .field label{
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:8px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .field input, .field textarea{
+    width:100%;
+    background:#080d1a;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px;
+    color:var(--text);
+    font-family:inherit;
+    font-size:15px;
+    transition:all .2s ease;
+  }
+  .field input:focus, .field textarea:focus{
+    outline:none;
+    border-color:var(--cyan);
+    box-shadow: 0 0 15px rgba(6,182,212,0.15);
+  }
+  .field textarea{resize:vertical;min-height:110px;}
+  .form-card .btn{width:100%;justify-content:center;margin-top:6px;}
+
+  /* ============ CTA FINALE ============ */
+  .final-cta{
+    text-align:center;
+    border-bottom:none;
+    padding:120px 0 100px;
+  }
+  .final-cta h2{
+    font-size:clamp(30px,5vw,52px);
+    max-width:720px;
+    margin:0 auto 24px;
+    line-height: 1.1;
+  }
+  .final-cta p{color:var(--muted);max-width:500px;margin:0 auto 40px;font-size:17px;}
+
+  /* ============ FOOTER ============ */
+  footer{
+    padding:80px 0 40px;
+    position:relative;
+    z-index:1;
+    background: rgba(4, 6, 13, 0.4);
+    border-top: 1px solid var(--border);
+  }
+  .footer-top{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:40px;
+    margin-bottom:56px;
+  }
+  .footer-brand .logo{margin-bottom:16px;}
+  .footer-brand p{color:var(--muted);font-size:14.5px;max-width:300px;}
+  .footer-col h5{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:18px;font-family:'JetBrains Mono',monospace;}
+  .footer-col a, .footer-col p{display:block;font-size:14.5px;color:var(--muted);margin-bottom:12px;}
+  .footer-col a:hover{color:var(--text);}
+  .footer-cols{display:flex;gap:60px;flex-wrap:wrap;}
+  .footer-bottom{
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    padding-top:32px;
+    border-top:1px solid var(--border);
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  /* Reveal animation on scroll */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(0.16, 1, 0.3, 1), transform .7s cubic-bezier(0.16, 1, 0.3, 1);}
+  .reveal.show{opacity:1;transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+
+  /* WhatsApp floating button */
+  .wa-float{
+    position:fixed;
+    bottom:28px;
+    right:28px;
+    z-index:90;
+    width:60px;height:60px;
+    border-radius:50%;
+    background:var(--gradient);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 12px 35px -8px rgba(6,182,212,0.6);
+    color:#06101a;
+    transition:transform .2s ease;
+  }
+
+  .section-title.reveal, .section-head.reveal{
+    transform:translateY(36px);
+  }
+  .section-head.reveal.show{transform:translateY(0);}
+
+  /* Canvas styling */
+  #magneticGridCanvas, #particleCanvas{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+  }
+  #particleCanvas{ opacity:0.45; }
+
+  /* Hero 3D perspective grid */
+  .hero{ position:relative; overflow:hidden; }
+  #heroGridCanvas{
+    position:absolute;
+    bottom:0; left:0;
+    width:100%; height:480px;
+    z-index:0;
+    pointer-events:none;
+    -webkit-mask-image:linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 50%, transparent 100%);
+    mask-image:linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 50%, transparent 100%);
+  }
+  .hero .container{position:relative;z-index:1;}
+
+  /* Border glow (gradient corners) */
+  .glow-card{
+    position:relative;
+    isolation:isolate;
+  }
+  .glow-card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    padding:1px;
+    background:conic-gradient(from 180deg at 0% 0%, rgba(6,182,212,0.4), transparent 40%),
+               conic-gradient(from 0deg at 100% 100%, rgba(34,197,94,0.35), transparent 40%);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    pointer-events:none;
+    opacity:0.8;
+    z-index:0;
+  }
+  .glow-card > *{position:relative;z-index:1;}
+
+  /* Mouse spotlight */
+  .spotlight{ position:relative; overflow:hidden; }
+  .spotlight::after{
+    content:'';
+    position:absolute;
+    top:var(--spot-y, 50%);
+    left:var(--spot-x, 50%);
+    width:300px;
+    height:300px;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(6,182,212,0.14), transparent 70%);
+    opacity:0;
+    transition:opacity .3s ease;
+    pointer-events:none;
+    z-index:0;
+  }
+  .spotlight:hover::after{opacity:1;}
+  .spotlight > *{position:relative;z-index:1;}
+
+  /* 3D badge tags */
+  .tag-3d{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    padding:7px 14px;
+    border-radius:100px;
+    background:rgba(34,197,94,0.08);
+    backdrop-filter:blur(20px);
+    color:var(--green);
+    box-shadow:0 4px 24px -6px rgba(34,197,94,0.25), inset 0 1px 0 rgba(255,255,255,0.05);
+    border:1px solid rgba(34,197,94,0.2);
+  }
+
+  /* Logo Marquee */
+  .marquee-section{
+    padding:64px 0;
+    border-bottom:1px solid var(--border);
+    overflow:hidden;
+  }
+  .marquee-label{
+    text-align:center;
+    color:var(--muted);
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    margin-bottom:36px;
+  }
+  .marquee-track{
+    display:flex;
+    width:max-content;
+    animation:marquee 28s linear infinite;
+    gap:64px;
+  }
+  .marquee-section:hover .marquee-track{animation-play-state:paused;}
+  .marquee-group{display:flex;gap:64px;align-items:center;}
+  .marquee-item{
+    font-family:'JetBrains Mono',monospace;
+    font-size:18px;
+    color:var(--muted);
+    white-space:nowrap;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    opacity:0.6;
+    transition:all .2s ease;
+  }
+  .marquee-item:hover{opacity:1;color:var(--cyan);transform: scale(1.04);}
+  .marquee-item .dotsep{width:5px;height:5px;border-radius:50%;background:var(--muted);}
+  @keyframes marquee{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+
+  /* Bento grid */
+  .bento-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-auto-rows:minmax(220px, auto);
+    gap:24px;
+  }
+  .bento-grid .span-2{grid-column:span 2;}
+  .bento-grid .span-3{grid-column:span 3;}
+  @media(max-width:860px){
+    .bento-grid{grid-template-columns:1fr;}
+    .bento-grid .span-2, .bento-grid .span-3{grid-column:span 1;}
+  }
+</style>
+</head>
+<body class="lang-it">
+
+<div class="noise-overlay"></div>
+<canvas id="magneticGridCanvas"></canvas>
+<canvas id="particleCanvas"></canvas>
+<div class="bg-glow">
+  <div class="blob blob-cyan"></div>
+  <div class="blob blob-green"></div>
+  <div class="blob blob-purple"></div>
+  <div class="blob blob-blue"></div>
+</div>
+
+<header>
+  <nav>
+    <a href="#" class="logo">
+      <span class="logo-mark">C</span>
+      Cypher Web
+    </a>
+    <ul class="nav-links">
+      <li>
+        <a href="#metodo" class="lang-it">Metodo</a>
+        <a href="#metodo" class="lang-en">Method</a>
+      </li>
+      <li>
+        <a href="#servizi" class="lang-it">Servizi</a>
+        <a href="#servizi" class="lang-en">Services</a>
+      </li>
+      <li>
+        <a href="#portfolio" class="lang-it">Portfolio</a>
+        <a href="#portfolio" class="lang-en">Portfolio</a>
+      </li>
+      <li>
+        <a href="#prezzi" class="lang-it">Prezzi</a>
+        <a href="#prezzi" class="lang-en">Pricing</a>
+      </li>
+      <li>
+        <a href="#faq" class="lang-it">FAQ</a>
+        <a href="#faq" class="lang-en">FAQ</a>
+      </li>
+      <li>
+        <a href="#contatti" class="lang-it">Contatti</a>
+        <a href="#contatti" class="lang-en">Contact</a>
+      </li>
+    </ul>
+    
+    <div class="nav-right-actions">
+      <!-- LANGUAGE SWITCHER BUTTON PILL -->
+      <div class="lang-switcher-wrapper">
+        <button class="lang-btn btn-it" onclick="setLanguage('it')">ITA</button>
+        <button class="lang-btn btn-en" onclick="setLanguage('en')">ENG</button>
+      </div>
+
+      <a href="https://wa.me/393458409958" target="_blank" class="btn btn-primary nav-cta">
+        <span class="lang-it">WhatsApp</span>
+        <span class="lang-en">Message on WhatsApp</span>
+      </a>
+      <div class="burger" id="burger"><span></span><span></span><span></span></div>
+    </div>
+  </nav>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#metodo" class="lang-it">Metodo</a><a href="#metodo" class="lang-en">Method</a>
+  <a href="#servizi" class="lang-it">Servizi</a><a href="#servizi" class="lang-en">Services</a>
+  <a href="#portfolio" class="lang-it">Portfolio</a><a href="#portfolio" class="lang-en">Portfolio</a>
+  <a href="#prezzi" class="lang-it">Prezzi</a><a href="#prezzi" class="lang-en">Pricing</a>
+  <a href="#faq" class="lang-it">FAQ</a><a href="#faq" class="lang-en">FAQ</a>
+  <a href="#contatti" class="lang-it">Contatti</a><a href="#contatti" class="lang-en">Contact</a>
+  <a href="https://wa.me/393458409958" target="_blank" class="btn btn-primary" style="margin-top:10px;justify-content:center;">WhatsApp</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="heroGridCanvas"></canvas>
+  <div class="container">
+    <div class="hero-badge">
+      <span class="dot"></span> 
+      <span class="lang-it">Sviluppo + manutenzione continua · Milano</span>
+      <span class="lang-en">Development + 24/7 continuous maintenance</span>
+    </div>
+    
+    <h1 class="lang-it">Siti web che <span class="grad" data-scramble data-scramble-it="generano clienti" data-scramble-en="generate clients">generano clienti</span>.<br>Senza pensieri.</h1>
+    <h1 class="lang-en">Websites that <span class="grad">generate clients</span>.<br>Zero management stress.</h1>
+    
+    <p class="lang-it">Sviluppiamo siti veloci, moderni e ottimizzati SEO con gestione continua di sicurezza, aggiornamenti e manutenzione.</p>
+    <p class="lang-en">We engineer ultra-fast, tailored, SEO-optimized platforms packed with premium hosting, daily backups, and ongoing security.</p>
+    
+    <p class="closer lang-it">Tu pensi al tuo business. Noi al resto.</p>
+    <p class="closer lang-en">You focus on growing your business. We handle the code.</p>
+    
+    <div class="hero-ctas">
+      <a href="https://wa.me/393458409958" target="_blank" class="btn btn-primary btn-lg">
+        <span class="lang-it">Mandami un messaggio WhatsApp</span>
+        <span class="lang-en">Let's Talk on WhatsApp</span>
+      </a>
+    </div>
+
+    <div class="hero-mock reveal">
+      <div class="hero-mock-inner">
+        <div class="mock-topbar">
+          <span></span><span></span><span></span>
+          <span class="url">cypherweb.dev/dashboard</span>
+        </div>
+        <div class="mock-body">
+          <div class="mock-card">
+            <div class="label">UPTIME</div>
+            <div class="value">99.98%</div>
+            <div class="delta lang-it">▲ stabile 24/7</div>
+            <div class="delta lang-en">▲ stable 24/7</div>
+            <div class="bar"><i style="width:99%"></i></div>
+          </div>
+          <div class="mock-card">
+            <div class="label">PERFORMANCE</div>
+            <div class="value">98 / 100</div>
+            <div class="delta">▲ Core Web Vitals</div>
+            <div class="bar"><i style="width:98%"></i></div>
+          </div>
+          <div class="mock-card">
+            <div class="label">SECURITY</div>
+            <div class="value lang-it">Protetto</div><div class="value lang-en">Protected</div>
+            <div class="delta lang-it">▲ backup automatici</div><div class="delta lang-en">▲ auto-backups active</div>
+            <div class="bar"><i style="width:100%"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section id="problema">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow lang-it">Il problema</div><div class="eyebrow lang-en">The Friction</div>
+      <h2 class="section-title lang-it">Il tuo sito web è davvero al sicuro?</h2>
+      <h2 class="section-title lang-en">Is your business website genuinely safe?</h2>
+      <p class="section-sub lang-it">La maggior parte dei siti viene consegnata e poi abbandonata. È lì che iniziano i problemi.</p>
+      <p class="section-sub lang-en">Traditional agencies launch a site and vanish. Over time, that abandonment costs you clients and security.</p>
+    </div>
+
+    <div class="problem-grid">
+      <div class="problem-list reveal">
+        <div class="problem-item">
+          <div class="icon">⚠</div>
+          <p class="lang-it">Plugin non aggiornati che diventano porte d'accesso per attacchi.</p>
+          <p class="lang-en">Outdated core software and plugins becoming backdoors for hackers.</p>
+        </div>
+        <div class="problem-item">
+          <div class="icon">⚠</div>
+          <p class="lang-it">Prestazioni che peggiorano mese dopo mese, senza che nessuno se ne accorga.</p>
+          <p class="lang-en">Unnoticed performance drops over time ruining your SEO ranking.</p>
+        </div>
+        <div class="problem-item">
+          <div class="icon">⚠</div>
+          <p class="lang-it">Vulnerabilità e attacchi hacker su siti lasciati senza monitoraggio.</p>
+          <p class="lang-en">Zero active monitoring leaving malicious attacks undetected.</p>
+        </div>
+        <div class="problem-item">
+          <div class="icon">⚠</div>
+          <p class="lang-it">Assenza di supporto tecnico quando qualcosa si rompe davvero.</p>
+          <p class="lang-en">No technical developer to call when a page suddenly crashes.</p>
+        </div>
+      </div>
+
+      <div class="compare reveal">
+        <div class="compare-card bad">
+          <h4 class="lang-it">Agenzia tradizionale</h4><h4 class="lang-en">Traditional Agency</h4>
+          <p class="lang-it">Consegna il sito e sparisce. Da quel momento, sei solo.</p>
+          <p class="lang-en">They hand over raw files and deploy once. After that, you are entirely on your own.</p>
+        </div>
+        <div class="compare-card good">
+          <h4>Cypher Web</h4>
+          <p class="lang-it">Sviluppiamo, monitoriamo e aggiorniamo il tuo sito ogni giorno. Una relazione continua, non un progetto chiuso.</p>
+          <p class="lang-en">We engineer, monitor, and optimize your site every single day. A permanent tech partner, not a one-time invoice.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METODO -->
+<section id="metodo">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow lang-it">Il metodo</div><div class="eyebrow lang-en">The Blueprint</div>
+      <h2 class="section-title lang-it">Sviluppo + Manutenzione Continua</h2>
+      <h2 class="section-title lang-en">Architecture + Endless Care</h2>
+      <p class="section-sub lang-it">Un processo pensato per durare, non solo per essere consegnato.</p>
+      <p class="section-sub lang-en">A meticulous continuous operation model designed to grow alongside your brand.</p>
+    </div>
+
+    <div class="method-grid">
+      <div class="method-card glow-card spotlight reveal">
+        <div class="method-num">01 — Strategy</div>
+        <h3 class="lang-it">Analisi e strategia</h3><h3 class="lang-en">Analysis & Strategy</h3>
+        <p class="lang-it">Studiamo il tuo business e definiamo la strategia digitale più adatta a generare contatti reali.</p>
+        <p class="lang-en">Deep dive into your market landscape to engineer optimal funnels that attract premium clients.</p>
+      </div>
+      <div class="method-card glow-card spotlight reveal">
+        <div class="method-num">02 — Build</div>
+        <h3 class="lang-it">Sviluppo su misura</h3><h3 class="lang-en">Tailored Engineering</h3>
+        <p class="lang-it">Siti veloci, ottimizzati SEO e mobile-first, costruiti con stack moderni e performanti.</p>
+        <p class="lang-en">Blazing-fast, custom code optimized perfectly for search engine algorithms and mobile interfaces.</p>
+      </div>
+      <div class="method-card glow-card spotlight reveal">
+        <div class="method-num">03 — Maintain</div>
+        <h3 class="lang-it">Cura continua</h3><h3 class="lang-en">Continuous Optimization</h3>
+        <p class="lang-it">Aggiornamenti, sicurezza e monitoraggio costante, così il sito resta veloce e protetto nel tempo.</p>
+        <p class="lang-en">Relentless software upgrades, performance checkups, and multi-layered threat shielding 24/7.</p>
+      </div>
+    </div>
+
+    <p class="method-quote reveal lang-it">"È come avere un <span>web developer nel team</span>, al costo di un caffè al giorno."</p>
+    <p class="method-quote reveal lang-en">"It runs like having a <span>dedicated in-house web developer</span>, for the cost of a daily espresso."</p>
+  </div>
+</section>
+
+<!-- SERVIZI -->
+<section id="servizi">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow lang-it">Servizi</div><div class="eyebrow lang-en">Services</div>
+      <h2 class="section-title lang-it">Sviluppo Web Sartoriale</h2>
+      <h2 class="section-title lang-en">Sartorial Digital Engineering</h2>
+      <p class="section-sub lang-it">Ogni progetto costruito sulle esigenze reali del tuo business.</p>
+      <p class="section-sub lang-en">No rigid templates. We build modern stacks aligned perfectly to your scale.</p>
+    </div>
+
+    <div class="bento-grid">
+      <div class="service-card glow-card spotlight reveal">
+        <div class="ico">◆</div>
+        <h3 class="lang-it">Siti vetrina</h3><h3 class="lang-en">Corporate Showcases</h3>
+        <ul>
+          <li class="lang-it">Design su misura</li><li class="lang-en">Bespoke UI/UX design</li>
+          <li class="lang-it">Performance ottimizzata</li><li class="lang-en">Top-tier speed metrics</li>
+          <li class="lang-it">SEO tecnica integrata</li><li class="lang-en">Technical SEO frameworks</li>
+        </ul>
+      </div>
+      <div class="service-card glow-card spotlight reveal">
+        <div class="ico">▲</div>
+        <h3 class="lang-it">Landing page</h3><h3 class="lang-en">High-Conversion Landings</h3>
+        <ul>
+          <li class="lang-it">Conversione alta</li><li class="lang-en">Engineered to convert clicks</li>
+          <li class="lang-it">Copy orientato all'azione</li><li class="lang-en">Persuasive technical copywriting</li>
+          <li class="lang-it">Test e ottimizzazione</li><li class="lang-en">Rigorous multi-device testing</li>
+        </ul>
+      </div>
+      <div class="service-card glow-card spotlight reveal">
+        <div class="ico">●</div>
+        <h3 class="lang-it">E-commerce leggeri</h3><h3 class="lang-en">Lean E-Commerce</h3>
+        <ul>
+          <li class="lang-it">Catalogo prodotti</li><li class="lang-en">Clean fluid catalogs</li>
+          <li class="lang-it">Checkout semplice</li><li class="lang-en">Instant payment gateways</li>
+          <li class="lang-it">Velocità di carico</li><li class="lang-en">Zero latency transactions</li>
+        </ul>
+      </div>
+
+      <div class="care-plan glow-card spotlight span-3 reveal">
+        <div class="care-left">
+          <span class="tag-3d lang-it">Meno di 1€ al giorno</span><span class="tag-3d lang-en">Under €1 per day</span>
+          <h3 style="margin-top:14px;" class="lang-it">Piano Scacciapensieri</h3>
+          <h3 style="margin-top:14px;" class="lang-en">The Hands-Off Routine</h3>
+          <p class="lang-it">Manutenzione completa, sicurezza e supporto prioritario.</p>
+          <p class="lang-en">Complete continuous monitoring, maintenance, patches, and dev support.</p>
+          <div class="care-price">30€<span>/mese</span><span>/mo</span></div>
+        </div>
+        <ul class="care-list">
+          <li class="lang-it">Hosting premium</li><li class="lang-en">Ultra-fast premium hosting</li>
+          <li class="lang-it">Backup automatici</li><li class="lang-en">Daily automated snapshot backups</li>
+          <li class="lang-it">Aggiornamenti continui</li><li class="lang-en">Regular core & patch updates</li>
+          <li class="lang-it">Uptime monitoring 24/7</li><li class="lang-en">24/7 automated uptime logs</li>
+          <li class="lang-it">Protezione malware</li><li class="lang-en">Malware scans and firewalls</li>
+          <li class="lang-it">Supporto prioritario</li><li class="lang-en">Direct, front-row developer support</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH MARQUEE -->
+<section class="marquee-section">
+  <div class="marquee-label">Stack tecnologico · Modern Stack Core</div>
+  <div class="marquee-track">
+    <div class="marquee-group">
+      <span class="marquee-item">Astro</span><span class="dotsep"></span>
+      <span class="marquee-item">Jamstack</span><span class="dotsep"></span>
+      <span class="marquee-item">WordPress Headless</span><span class="dotsep"></span>
+      <span class="marquee-item">Webflow</span><span class="dotsep"></span>
+      <span class="marquee-item">Next.js</span><span class="dotsep"></span>
+      <span class="marquee-item">Stripe</span><span class="dotsep"></span>
+      <span class="marquee-item">Vercel</span><span class="dotsep"></span>
+    </div>
+    <div class="marquee-group">
+      <span class="marquee-item">Astro</span><span class="dotsep"></span>
+      <span class="marquee-item">Jamstack</span><span class="dotsep"></span>
+      <span class="marquee-item">WordPress Headless</span><span class="dotsep"></span>
+      <span class="marquee-item">Webflow</span><span class="dotsep"></span>
+      <span class="marquee-item">Next.js</span><span class="dotsep"></span>
+      <span class="marquee-item">Stripe</span><span class="dotsep"></span>
+      <span class="marquee-item">Vercel</span><span class="dotsep"></span>
+    </div>
+  </div>
+</section>
+
+<!-- PREZZI -->
+<section id="prezzi">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow lang-it">Prezzi</div><div class="eyebrow lang-en">Pricing</div>
+      <h2 class="section-title lang-it">Trasparenza totale</h2>
+      <h2 class="section-title lang-en">Total financial clarity</h2>
+      <p class="section-sub lang-it">Nessuna sorpresa: sai esattamente cosa paghi e cosa ottieni.</p>
+      <p class="section-sub lang-en">Fixed scope pricing. Absolute transparency with zero hidden clauses.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="price-card featured spotlight reveal">
+        <h3 class="lang-it">Sviluppo Web</h3><h3 class="lang-en">Core Development</h3>
+        <div class="price">700€<span>una tantum</span><span>one-off</span></div>
+        <p class="note lang-it">Progetto completo, dal design al deployment.</p>
+        <p class="note lang-en">End-to-end production, tailored assets to full launch.</p>
+        <ul>
+          <li class="lang-it">Design personalizzato</li><li class="lang-en">Completely bespoke UI layout</li>
+          <li class="lang-it">Responsive su tutti i dispositivi</li><li class="lang-en">Flawless multi-device responsiveness</li>
+          <li class="lang-it">SEO tecnica</li><li class="lang-en">Built-in indexing & metadata SEO</li>
+          <li class="lang-it">Performance optimization</li><li class="lang-en">Performance speed tuning</li>
+          <li class="lang-it">Deployment incluso</li><li class="lang-en">Global CDN deployment</li>
+          <li class="lang-it">2 round di revisioni inclusi</li><li class="lang-en">2 intensive review iterations included</li>
+        </ul>
+        <div class="split-payment">
+          <div class="split-row"><span class="lang-it">Avvio progetto (40%)</span><span class="lang-en">Kickoff Deposit (40%)</span><b>280€</b></div>
+          <div class="split-row"><span class="lang-it">Approvazione design (30%)</span><span class="lang-en">Design Approval (30%)</span><b>210€</b></div>
+          <div class="split-row"><span class="lang-it">Delivery finale (30%)</span><span class="lang-en">Final Delivery (30%)</span><b>210€</b></div>
+        </div>
+        <a href="https://wa.me/393458409958" target="_blank" class="btn btn-primary">
+          <span class="lang-it">Richiedi il preventivo</span><span class="lang-en">Secure Your Slot</span>
+        </a>
+      </div>
+
+      <div class="price-card glow-card spotlight reveal">
+        <h3 class="lang-it">Manutenzione</h3><h3 class="lang-en">Retainer Care</h3>
+        <div class="price">30€<span>/mese</span><span>/mo</span></div>
+        <p class="note lang-it">Rinnovo automatico via Stripe. Disdici quando vuoi.</p>
+        <p class="note lang-en">Automated recurrent Stripe billings. Cancel anytime.</p>
+        <ul>
+          <li class="lang-it">Hosting, backup e sicurezza</li><li class="lang-en">Hosting, multi-backups, active shield</li>
+          <li class="lang-it">Aggiornamenti continui</li><li class="lang-en">Ongoing background maintenance</li>
+          <li class="lang-it">30 minuti/mese di supporto incluso</li><li class="lang-en">30 min/month tasks included</li>
+          <li class="lang-it">Modifiche extra a 45€/ora</li><li class="lang-en">Extra dev changes at 45€/hr</li>
+        </ul>
+        <a href="https://wa.me/393458409958" target="_blank" class="btn btn-ghost">
+          <span class="lang-it">Scopri di più</span><span class="lang-en">Learn More</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POLITICHE -->
+<section id="politiche">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow lang-it">Come lavoriamo</div><div class="eyebrow lang-en">Operational Terms</div>
+      <h2 class="section-title lang-it">Politiche operative chiare</h2>
+      <h2 class="section-title lang-en">Transparent terms of play</h2>
+      <p class="section-sub lang-it">Regole semplici, pensate per proteggere te e il progetto.</p>
+      <p class="section-sub lang-en">Simple, rigorous clauses built to establish zero friction and mutual safety.</p>
+    </div>
+
+    <div class="policy-grid reveal" id="policyAccordion">
+      <div class="policy-item open">
+        <div class="policy-q"><span class="lang-it">Fair use del supporto</span><span class="lang-en">Fair Use Support Allocation</span><span class="plus">+</span></div>
+        <div class="policy-a">
+          <p class="lang-it">30 minuti al mese inclusi per modifiche rapide (testi, immagini, contatti). Lavori strutturali extra: 45€/ora.</p>
+          <p class="lang-en">30 minutes/month are allocated for rapid tweaks (swapping text copy, media, phone numbers). Massive codebase overhauls scale at a predictable 45€/hr rate.</p>
+        </div>
+      </div>
+      <div class="policy-item">
+        <div class="policy-q"><span class="lang-it">Fornitura materiali</span><span class="lang-en">Assets & Content Delivery</span><span class="plus">+</span></div>
+        <div class="policy-a">
+          <p class="lang-it">I materiali vanno forniti entro 7 giorni lavorativi. Oltre i 14 giorni il progetto viene temporaneamente congelato.</p>
+          <p class="lang-en">Brand content and text must be handed over within 7 business days. Delays exceeding 14 days temporarily freeze the calendar queue.</p>
+        </div>
+      </div>
+      <div class="policy-item">
+        <div class="policy-q"><span class="lang-it">Pagamenti</span><span class="lang-en">Subscription Health</span><span class="plus">+</span></div>
+        <div class="policy-a">
+          <p class="lang-it">Stripe con retry automatici. Dopo 10 giorni di mancato pagamento il servizio viene sospeso.</p>
+          <p class="lang-en">Stripe handles monthly invoices with smart retries. Accounts with payments past due over 10 days face automated service suspension.</p>
+        </div>
+      </div>
+      <div class="policy-item">
+        <div class="policy-q"><span class="lang-it">Offboarding</span><span class="lang-en">Offboarding Freedom</span><span class="plus">+</span></div>
+        <div class="policy-a">
+          <p class="lang-it">Al termine della collaborazione ricevi file e database: la proprietà totale del sito è sempre tua. Migrazione opzionale: 150€ una tantum.</p>
+          <p class="lang-en">Want to move away? You get raw code archives and databases instantly. You own your code 100%. External migration handoff execution costs a flat 150€.</p>
+        </div>
+      </div>
+      <div class="policy-item">
+        <div class="policy-q"><span class="lang-it">Proprietà del dominio</span><span class="lang-en">Domain Legal Ownership</span><span class="plus">+</span></div>
+        <div class="policy-a">
+          <p class="lang-it">Il dominio viene registrato e intestato legalmente a te fin dal primo giorno. Cypher Web si occupa solo della configurazione tecnica, DNS e collegamento hosting.</p>
+          <p class="lang-en">The web domain is registered under your legal name from day one. Cypher Web strictly handles the technical mapping, DNS zones, and premium cluster attachment.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow lang-it">Portfolio</div><div class="eyebrow lang-en">Portfolio</div>
+      <h2 class="section-title lang-it">Progetti recenti</h2><h2 class="section-title lang-en">Recent Releases</h2>
+    </div>
+
+    <div class="bento-grid">
+      <div class="portfolio-card glow-card spotlight span-2 reveal">
+        <div class="portfolio-thumb" style="height:240px;"><span class="glyph">studio-legale.it</span></div>
+        <div class="portfolio-info">
+          <h4 class="lang-it">Studio Legale Associato</h4><h4 class="lang-en">Associated Legal Corporate Firm</h4>
+          <p class="lang-it">Sito vetrina con form di contatto e prenotazione consulenze.</p>
+          <p class="lang-en">High-end presentation hub with streamlined client consultation intakes.</p>
+          <div class="stack-tags"><span>Astro</span><span>Technical SEO</span></div>
+        </div>
+      </div>
+      <div class="portfolio-card glow-card spotlight reveal">
+        <div class="portfolio-thumb"><span class="glyph">officina-moto.it</span></div>
+        <div class="portfolio-info">
+          <h4 class="lang-it">Officina Moto Custom</h4><h4 class="lang-en">Custom Motorcycle Workshop</h4>
+          <p class="lang-it">Landing page ad alta conversione.</p>
+          <p class="lang-en">Hyper-focused landing setup maximizing inbound conversion rates.</p>
+          <div class="stack-tags"><span>Webflow</span><span>CRO</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECENSIONI -->
+<section id="recensioni">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow lang-it">Recensioni</div><div class="eyebrow lang-en">Endorsements</div>
+      <h2 class="section-title lang-it">Cosa dicono i clienti</h2><h2 class="section-title lang-en">Client Feedback</h2>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card glow-card spotlight reveal">
+        <div class="stars">★★★★★</div>
+        <p class="lang-it">"Finalmente qualcuno che non sparisce dopo la consegna. Il supporto continuo fa davvero la differenza."</p>
+        <p class="lang-en">"Finally, developers who do not ghost you post-launch. The background maintenance alone saves us hours every month."</p>
+        <div class="reviewer">
+          <div class="avatar">MR</div>
+          <div>
+            <div class="name">Marco R.</div>
+            <div class="role lang-it">Titolare attività locale</div><div class="role lang-en">Local Business Owner</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card glow-card spotlight reveal">
+        <div class="stars">★★★★★</div>
+        <p class="lang-it">"Sito velocissimo e assistenza immediata ogni volta che ne ho avuto bisogno."</p>
+        <p class="lang-en">"Blazing-fast system output and near-instant answers whenever we request codebase tweaks."</p>
+        <div class="reviewer">
+          <div class="avatar">EV</div>
+          <div>
+            <div class="name">Elena V.</div>
+            <div class="role lang-it">Professionista freelance</div><div class="role lang-en">Independent Consultant</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="section-head reveal" style="text-align:center;margin-left:auto;margin-right:auto;">
+      <div class="eyebrow" style="justify-content:center;">FAQ</div>
+      <h2 class="section-title" style="margin:0 auto; max-width:100%;">
+        <span class="lang-it">Domande frequenti</span><span class="lang-en">Frequently Asked Questions</span>
+      </h2>
+    </div>
+
+    <div class="policy-grid faq-grid reveal" id="faqAccordion">
+      <div class="policy-item open">
+        <div class="policy-q"><span class="lang-it">Perché il canone mensile?</span><span class="lang-en">Why a recurrent retainer model?</span><span class="plus">+</span></div>
+        <div class="policy-a">
+          <p class="lang-it">Perché un sito non finisce mai davvero: serve sicurezza, aggiornamenti e monitoraggio costante per restare veloce e protetto nel tempo.</p>
+          <p class="lang-en">Websites are living systems. Code infrastructure decays, dependencies break, and security exploits pop up daily. Constant optimization stops that decay.</p>
+        </div>
+      </div>
+      <div class="policy-item">
+        <div class="policy-q"><span class="lang-it">Posso disdire?</span><span class="lang-en">Can I cancel anytime?</span><span class="plus">+</span></div>
+        <div class="policy-a">
+          <p class="lang-it">Sì, in qualsiasi momento. Non ci sono vincoli di durata sul piano di manutenzione.</p>
+          <p class="lang-en">Yes. Completely elastic monthly rolling contracts. No long lock-ins, zero penalties.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATTI -->
+<section id="contatti">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow lang-it">Contatti</div><div class="eyebrow lang-en">Contact</div>
+      <h2 class="section-title lang-it">Parliamo del tuo progetto</h2><h2 class="section-title lang-en">Let's talk scale</h2>
+    </div>
+
+    <div class="contact-wrap">
+      <div class="contact-info reveal">
+        <div class="item">
+          <div class="ico">@</div>
+          <div>
+            <h4>Email</h4>
+            <a href="mailto:danielemartelli37@gmail.com">danielemartelli37@gmail.com</a>
+          </div>
+        </div>
+        <div class="item">
+          <div class="ico">☏</div>
+          <div>
+            <h4 class="lang-it">Telefono</h4><h4 class="lang-en">Phone</h4>
+            <p>+39 345 840 9958</p>
+          </div>
+        </div>
+        <a href="https://wa.me/393458409958" target="_blank" class="btn btn-primary" style="margin-top:10px;">
+          <span class="lang-it">Chatta ora su WhatsApp</span><span class="lang-en">Ping on WhatsApp</span>
+        </a>
+      </div>
+
+      <form class="form-card reveal" id="contactForm">
+        <div class="field">
+          <label for="nome"><span class="lang-it">Nome</span><span class="lang-en">Name</span></label>
+          <input type="text" id="nome" name="nome" placeholder="John Doe" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="john@company.com" required>
+        </div>
+        <div class="field">
+          <label for="messaggio"><span class="lang-it">Messaggio</span><span class="lang-en">Project Brief</span></label>
+          <textarea id="messaggio" name="messaggio" placeholder="..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <span class="lang-it">Invia via WhatsApp</span><span class="lang-en">Submit to WhatsApp</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINALE -->
+<section class="final-cta">
+  <div class="container">
+    <h2 class="lang-it">Siti web ad alte prestazioni.<br>Zero stress di gestione.</h2>
+    <h2 class="lang-en">High-performance custom code.<br>Zero deployment stress.</h2>
+    <a href="https://wa.me/393458409958" target="_blank" class="btn btn-primary btn-lg">
+      <span class="lang-it">Inizia ora</span><span class="lang-en">Get Started</span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="logo"><span class="logo-mark">C</span>Cypher Web</a>
+        <p class="lang-it">Sviluppo siti web e servizi SaaS per piccole e medie imprese, professionisti e attività locali. Milano (MI).</p>
+        <p class="lang-en">Engineering elite frontends, corporate web products and custom digital systems for modern teams globally.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Cypher Web. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<a href="https://wa.me/393458409958" target="_blank" class="wa-float" aria-label="WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.87.51 3.62 1.4 5.12L2 22l5.13-1.5a9.85 9.85 0 0 0 4.9 1.3h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.06h-.01a8.16 8.16 0 0 1-4.17-1.14l-.3-.18-3.1.9.92-3.03-.2-.31a8.12 8.12 0 0 1-1.27-4.39c0-4.5 3.66-8.16 8.16-8.16 4.5 0 8.16 3.66 8.16 8.16 0 4.5-3.66 8.15-8.19 8.15zm4.49-6.1c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.17.25-.65.81-.79.98-.15.17-.29.18-.54.06-.25-.12-1.05-.39-2-1.24-.74-.66-1.24-1.47-1.39-1.72-.15-.25-.02-.38.11-.5.12-.12.27-.31.4-.46.13-.16.18-.27.27-.45.08-.17.04-.31-.04-.43-.08-.12-.55-1.32-.75-1.81-.2-.48-.4-.42-.55-.42-.14 0-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.57.13.17 1.74 2.65 4.21 3.61.59.23 1.05.36 1.41.46.59.16 1.13.14 1.55.08.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28z"/></svg>
+</a>
+
+<script>
+  // Dynamic Language Switcher Routine
+  function setLanguage(lang) {
+    if(lang === 'en') {
+      document.body.classList.remove('lang-it');
+      document.body.classList.add('lang-en');
+    } else {
+      document.body.classList.remove('lang-en');
+      document.body.classList.add('lang-it');
+    }
+    localStorage.setItem('cypher_lang', lang);
+    runScramble(); // Re-trigger hacker text decode in correct language
+  }
+
+  // Auto detect previous language setting
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedLang = localStorage.getItem('cypher_lang') || 'it';
+    setLanguage(savedLang);
+  });
+
+  // Mobile menu
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const overlay = document.getElementById('overlay');
+  function closeMenu(){ mobileMenu.classList.remove('open'); overlay.classList.remove('open'); }
+  burger.addEventListener('click', ()=>{
+    mobileMenu.classList.toggle('open');
+    overlay.classList.toggle('open');
+  });
+  overlay.addEventListener('click', closeMenu);
+  mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click', closeMenu));
+
+  // Accordion (politiche + faq)
+  document.querySelectorAll('.policy-q').forEach(q=>{
+    q.addEventListener('click', ()=>{
+      const item = q.parentElement;
+      const wasOpen = item.classList.contains('open');
+      item.parentElement.querySelectorAll('.policy-item').forEach(i=>i.classList.remove('open'));
+      if(!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // Reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('show');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.12});
+  revealEls.forEach(el=>observer.observe(el));
+
+  // Contact form -> redirect to WhatsApp with prefilled message
+  document.getElementById('contactForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const nome = document.getElementById('nome').value;
+    const email = document.getElementById('email').value;
+    const messaggio = document.getElementById('messaggio').value;
+    const text = encodeURIComponent(
+      `Hi Cypher Web! I'm ${nome}.\nEmail: ${email}\nBrief: ${messaggio}`
+    );
+    window.open(`https://wa.me/393458409958?text=${text}`, '_blank');
+  });
+
+  // Header background on scroll
+  const header = document.querySelector('header');
+  window.addEventListener('scroll', ()=>{
+    if(window.scrollY > 20){
+      header.style.background = 'rgba(6,9,19,0.85)';
+      header.style.borderColor = 'rgba(255,255,255,0.12)';
+    } else {
+      header.style.background = 'rgba(6,9,19,0.65)';
+      header.style.borderColor = 'rgba(255,255,255,0.06)';
+    }
+  });
+
+  // Mouse-tracking spotlight on cards
+  document.querySelectorAll('.spotlight').forEach(card=>{
+    card.addEventListener('mousemove', (e)=>{
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      card.style.setProperty('--spot-x', x + 'px');
+      card.style.setProperty('--spot-y', y + 'px');
+    });
+  });
+
+  // Magnetic WhatsApp floating button
+  const waFloat = document.querySelector('.wa-float');
+  const magRadius = 90;
+  window.addEventListener('mousemove', (e)=>{
+    const rect = waFloat.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist < magRadius){
+      const pull = (1 - dist/magRadius) * 0.4;
+      waFloat.style.transform = `translate(${dx*pull}px, ${dy*pull}px) scale(1.06)`;
+    } else {
+      waFloat.style.transform = 'translate(0,0) scale(1)';
+    }
+  });
+
+  // ===== ULTRA-TECH HACKER TEXT SCRAMBLE REVEAL EFFECT =====
+  let scrambleAnimationId = null;
+  function runScramble() {
+    const el = document.querySelector('[data-scramble]');
+    if (!el) return;
+    if(scrambleAnimationId) cancelAnimationFrame(scrambleAnimationId);
+    
+    const isEn = document.body.classList.contains('lang-en');
+    const originalText = isEn ? el.getAttribute('data-scramble-en') : el.getAttribute('data-scramble-it');
+    
+    const chars = '!<>-_\\/[]{}—=+*^?#________';
+    let frame = 0;
+    const queue = [];
+    
+    for (let i = 0; i < originalText.length; i++) {
+      const to = originalText[i];
+      const start = Math.floor(Math.random() * 15);
+      const end = start + Math.floor(Math.random() * 20);
+      queue.push({ to, start, end, char: '' });
+    }
+    
+    function updateScramble() {
+      let output = '';
+      let complete = 0;
+      for (let i = 0; i < queue.length; i++) {
+        let { to, start, end, char } = queue[i];
+        if (frame >= end) {
+          complete++;
+          output += to;
+        } else if (frame >= start) {
+          if (!char || Math.random() < 0.28) {
+            char = chars[Math.floor(Math.random() * chars.length)];
+            queue[i].char = char;
+          }
+          output += `<span style="font-family: monospace; color: var(--cyan);">${char}</span>`;
+        } else {
+          output += '';
+        }
+      }
+      el.innerHTML = output;
+      if (complete < queue.length) {
+        frame++;
+        scrambleAnimationId = requestAnimationFrame(updateScramble);
+      } else {
+        el.innerText = originalText;
+      }
+    }
+    updateScramble();
+  }
+
+  // ===== Magnetic reactive dot grid (fixed viewport) =====
+  (function(){
+    const canvas = document.getElementById('magneticGridCanvas');
+    const ctx = canvas.getContext('2d');
+    let w, h;
+    const spacing = 32;
+    const mouse = {x:-9999, y:-9999};
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize(){
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', (e)=>{ mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener('mouseleave', ()=>{ mouse.x=-9999; mouse.y=-9999; });
+
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+      const radius = 130;
+      const maxPush = 14;
+      for(let y=0; y<=h+spacing; y+=spacing){
+        for(let x=0; x<=w+spacing; x+=spacing){
+          let dx = x - mouse.x;
+          let dy = y - mouse.y;
+          let dist = Math.sqrt(dx*dx+dy*dy);
+          let px = x, py = y, alpha = 0.05, r = 1;
+          if(dist < radius && !reduceMotion){
+            const force = (1 - dist/radius);
+            const angle = Math.atan2(dy,dx);
+            px = x + Math.cos(angle) * force * maxPush;
+            py = y + Math.sin(angle) * force * maxPush;
+            alpha = 0.05 + force*0.35;
+            r = 1 + force*1.6;
+          }
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI*2);
+          ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  // ===== Particle constellation (site-wide, connects to cursor) =====
+  (function(){
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+    const mouse = {x:-9999, y:-9999};
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize(){
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = document.documentElement.scrollHeight;
+    }
+    function initParticles(){
+      const count = Math.min(90, Math.floor((w*h)/22000));
+      particles = [];
+      for(let i=0;i<count;i++){
+        particles.push({
+          x:Math.random()*w,
+          y:Math.random()*h,
+          vx:(Math.random()-0.5)*0.25,
+          vy:(Math.random()-0.5)*0.25,
+          r:Math.random()*1.4+0.6
+        });
+      }
+    }
+    resize();
+    initParticles();
+    window.addEventListener('resize', ()=>{ resize(); initParticles(); });
+    window.addEventListener('mousemove', (e)=>{
+      mouse.x = e.clientX;
+      mouse.y = e.clientY + window.scrollY;
+    });
+    window.addEventListener('mouseleave', ()=>{ mouse.x=-9999; mouse.y=-9999; });
+
+    function tick(){
+      ctx.clearRect(0,0,w,h);
+      const viewTop = window.scrollY - 200;
+      const viewBottom = window.scrollY + window.innerHeight + 200;
+
+      for(let p of particles){
+        if(!reduceMotion){
+          p.x += p.vx;
+          p.y += p.vy;
+          if(p.x < 0) p.x = w; if(p.x > w) p.x = 0;
+          if(p.y < 0) p.y = h; if(p.y > h) p.y = 0;
+        }
+        if(p.y < viewTop || p.y > viewBottom) continue;
+
+        const dx = p.x - mouse.x;
+        const dy = p.y - mouse.y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(160,180,200,0.45)';
+        ctx.fill();
+
+        if(dist < 140){
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = `rgba(6,182,212,${0.35*(1-dist/140)})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+      for(let i=0;i<particles.length;i++){
+        for(let j=i+1;j<particles.length;j++){
+          const a = particles[i], b = particles[j];
+          if(a.y < viewTop || a.y > viewBottom) continue;
+          const dx = a.x-b.x, dy = a.y-b.y;
+          const dist = Math.sqrt(dx*dx+dy*dy);
+          if(dist < 90){
+            ctx.beginPath();
+            ctx.moveTo(a.x,a.y);
+            ctx.lineTo(b.x,b.y);
+            ctx.strokeStyle = `rgba(34,197,94,${0.12*(1-dist/90)})`;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+
+  // ===== Hero 3D perspective grid tunnel (accelerates on scroll) =====
+  (function(){
+    const canvas = document.getElementById('heroGridCanvas');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let w, h;
+    let offset = 0;
+    let speed = 0.4;
+    let targetSpeed = 0.4;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize(){
+      w = canvas.width = canvas.parentElement.offsetWidth;
+      h = 480;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    let lastScroll = window.scrollY;
+    window.addEventListener('scroll', ()=>{
+      const delta = Math.abs(window.scrollY - lastScroll);
+      targetSpeed = 0.4 + Math.min(delta*0.15, 4);
+      lastScroll = window.scrollY;
+    });
+
+    function drawGrid(){
+      ctx.clearRect(0,0,w,h);
+      const horizonY = h*0.32;
+      const vanishX = w/2;
+      const cyan = '6,182,212';
+      const green = '34,197,94';
+
+      const rows = 26;
+      for(let i=0;i<rows;i++){
+        let t = (i/rows + offset) % 1;
+        const y = horizonY + Math.pow(t,2.2) * (h - horizonY);
+        const alpha = 0.5 * (1-t) + 0.04;
+        const mix = i%2===0 ? cyan : green;
+        ctx.strokeStyle = `rgba(${mix},${Math.max(alpha,0)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0,y);
+        ctx.lineTo(w,y);
+        ctx.stroke();
+      }
+      const cols = 14;
+      for(let i=-cols;i<=cols;i++){
+        const xBase = vanishX + i*(w/cols)*1.4;
+        ctx.strokeStyle = `rgba(${cyan},0.14)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(vanishX, horizonY);
+        ctx.lineTo(xBase, h);
+        ctx.stroke();
+      }
+    }
+
+    function tick(){
+      if(!reduceMotion){
+        speed += (targetSpeed - speed) * 0.06;
+        targetSpeed += (0.4 - targetSpeed) * 0.02;
+        offset += 0.0022 * speed;
+      }
+      drawGrid();
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+</script>
+
+</body>
+</html>
